@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cowboy Duel</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Rye&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+        <div id="ui-layer">
+            <div class="health-bar-container p1">
+                <div class="health-bar-fill" id="p1-health"></div>
+                <span class="player-name">Player 1 (W, S, D to Shoot)</span>
+            </div>
+            <div class="health-bar-container p2">
+                <div class="health-bar-fill" id="p2-health"></div>
+                <span class="player-name">Player 2 (Arrows, Left to Shoot)</span>
+            </div>
+
+            <div id="game-over-screen" class="hidden">
+                <h1 id="winner-text">Player 1 Wins!</h1>
+                <button id="restart-btn">Play Again</button>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>

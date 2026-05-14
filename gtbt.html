@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio | Giới thiệu bản thân</title>
+    <meta name="description" content="Trang web giới thiệu bản thân chuyên nghiệp với thiết kế hiện đại.">
+    <link rel="stylesheet" href="gtbt.css">
+    <style>
+        /* ===== EDIT PANEL ===== */
+        .edit-toggle-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 1rem 1.5rem;
+            border-radius: 50px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 10px 30px var(--accent-glow);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .edit-toggle-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px var(--accent-glow);
+        }
+
+        .edit-panel {
+            position: fixed;
+            top: 0;
+            right: -480px;
+            width: 460px;
+            height: 100vh;
+            background: rgba(15, 14, 20, 0.97);
+            border-left: 1px solid var(--card-border);
+            backdrop-filter: blur(30px);
+            z-index: 999;
+            padding: 2rem;
+            overflow-y: auto;
+            transition: right 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: -20px 0 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .edit-panel.open {
+            right: 0;
+        }
+
+        .edit-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .edit-panel-header h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #fff, var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .close-panel-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-secondary);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .close-panel-btn:hover {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: var(--accent-color);
+            color: white;
+        }
+
+        .edit-group {
+            margin-bottom: 2rem;
+        }
+
+        .edit-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+
+        .edit-group input[type="text"],
+        .edit-group textarea {
+            width: 100%;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 0.9rem 1rem;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            resize: vertical;
+        }
+
+        .edit-group input[type="text"]:focus,
+        .edit-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .edit-group textarea {
+            min-height: 100px;
+            line-height: 1.6;
+        }
+
+        /* Image Upload Area */
+        .upload-area {
+            border: 2px dashed var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--card-bg);
+            position: relative;
+        }
+
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: var(--accent-color);
+            background: rgba(139, 92, 246, 0.05);
+        }
+
+        .upload-area input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .upload-text strong {
+            color: var(--accent-color);
+        }
+
+        .upload-preview {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-top: 1rem;
+            display: none;
+            border: 1px solid var(--accent-color);
+        }
+
+        .upload-preview.visible {
+            display: block;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--accent-color), #6d28d9);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 0.5rem;
+            box-shadow: 0 5px 20px var(--accent-glow);
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px var(--accent-glow);
+        }
+
+        .save-btn:active {
+            transform: translateY(0);
+        }
+
+        .save-notice {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 0.75rem;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 6rem;
+            right: 2rem;
+            background: #10b981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            z-index: 2000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-gradient"></div>
+    <div class="blob"></div>
+
+    <!-- ===== EDIT PANEL ===== -->
+    <button class="edit-toggle-btn" id="editToggleBtn" onclick="togglePanel()">
+        ✏️ Chỉnh sửa trang
+    </button>
+
+    <div class="edit-panel" id="editPanel">
+        <div class="edit-panel-header">
+            <h2>✏️ Chỉnh sửa bản thân</h2>
+            <button class="close-panel-btn" onclick="togglePanel()">✕</button>
+        </div>
+
+        <!-- Photo Upload -->
+        <div class="edit-group">
+            <label>📷 Ảnh của bạn</label>
+            <div class="upload-area" id="uploadArea">
+                <input type="file" id="photoInput" accept="image/*" onchange="handlePhotoUpload(event)">
+                <span class="upload-icon">🖼️</span>
+                <p class="upload-text">
+                    <strong>Nhấn để chọn ảnh</strong><br>
+                    hoặc kéo thả ảnh vào đây<br>
+                    <span style="font-size:0.8rem; opacity:0.6">PNG, JPG, WEBP (tối đa 5MB)</span>
+                </p>
+            </div>
+            <img class="upload-preview" id="photoPreview" alt="Ảnh xem trước">
+        </div>
+
+        <!-- Name -->
+        <div class="edit-group">
+            <label>👤 Tên của bạn</label>
+            <input type="text" id="inputName" placeholder="VD: Nguyễn Văn A"
+                oninput="updateField('heroName', this.value)">
+        </div>
+
+        <!-- Tagline -->
+        <div class="edit-group">
+            <label>✨ Tiêu đề ngắn (Tagline)</label>
+            <input type="text" id="inputTagline" placeholder="VD: Nhà thiết kế & Lập trình viên"
+                oninput="updateField('heroTagline', this.value)">
+        </div>
+
+        <!-- Hero description -->
+        <div class="edit-group">
+            <label>💬 Giới thiệu ngắn (Hero)</label>
+            <textarea id="inputHeroDesc" placeholder="Viết vài câu giới thiệu về bản thân bạn..."
+                oninput="updateField('heroDesc', this.value)"></textarea>
+        </div>
+
+        <!-- Story -->
+        <div class="edit-group">
+            <label>📖 Câu chuyện của bạn</label>
+            <textarea id="inputStory" placeholder="Chia sẻ hành trình của bạn..."
+                oninput="updateField('storyText', this.value)"></textarea>
+        </div>
+
+        <!-- Philosophy -->
+        <div class="edit-group">
+            <label>💡 Triết lý / Phương châm sống</label>
+            <textarea id="inputPhilosophy" placeholder="Điều gì thúc đẩy bạn mỗi ngày?"
+                oninput="updateField('philosophyText', this.value)"></textarea>
+        </div>
+
+        <!-- Email -->
+        <div class="edit-group">
+            <label>📧 Email liên hệ</label>
+            <input type="text" id="inputEmail" placeholder="youremail@example.com" oninput="updateEmail(this.value)">
+        </div>
+
+        <button class="save-btn" onclick="saveToLocalStorage()">💾 Lưu thông tin</button>
+        <p class="save-notice">Thông tin sẽ được lưu lại trong trình duyệt này</p>
+    </div>
+
+    <div class="toast" id="toast">✅ Đã lưu thành công!</div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="container">
+        <nav>
+            <div class="logo">CREATIVE.CO</div>
+            <div class="nav-links">
+                <a href="#about">Về tôi</a>
+                <a href="#skills">Kỹ năng</a>
+                <a href="#contact">Liên hệ</a>
+            </div>
+        </nav>
+
+        <section class="hero">
+            <div class="hero-content">
+                <span class="hero-badge">Sẵn sàng cho những dự án mới</span>
+                <h1>Xin chào, tôi là <span id="heroName">Nhà Sáng Tạo</span></h1>
+                <p id="heroTagline"
+                    style="font-size:1.5rem; font-weight:700; color: var(--accent-color); margin-bottom:0.5rem;"></p>
+                <p id="heroDesc">Tôi là một nhà phát triển và thiết kế đam mê tạo ra những sản phẩm web đẹp mắt, tối ưu
+                    và mang lại giá trị cho người dùng.</p>
+                <div class="hero-btns" style="margin-top:2rem;">
+                    <a href="#contact" class="btn btn-primary">Liên hệ với tôi</a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="avatar-container" id="avatarContainer"
+                    onclick="document.getElementById('photoInput').click()" style="cursor:pointer; position:relative;">
+                    <img id="heroAvatar" src="portfolio_avatar_1778138365007.png" alt="Ảnh đại diện">
+                    <div
+                        style="position:absolute; bottom:1rem; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.6); color:white; padding:0.4rem 1rem; border-radius:20px; font-size:0.8rem; backdrop-filter:blur(5px); white-space:nowrap;">
+                        📷 Nhấn để đổi ảnh
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="about">
+            <h2 class="section-title">Về Bản Thân</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>Câu chuyện của tôi</h3>
+                    <p id="storyText">Với hơn 5 năm kinh nghiệm trong ngành công nghệ, tôi không ngừng tìm tòi và áp
+                        dụng những công nghệ mới nhất để giải quyết các vấn đề phức tạp một cách đơn giản nhất.</p>
+                </div>
+                <div class="card">
+                    <h3>Triết lý / Phương châm</h3>
+                    <p id="philosophyText">Đơn giản là đỉnh cao của sự tinh tế. Tôi tin rằng mỗi pixel đều có ý nghĩa
+                        riêng và đóng góp vào trải nghiệm tổng thể của người dùng.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="skills">
+            <h2 class="section-title">Kỹ Năng</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>Phát triển Web</h3>
+                    <p>Xây dựng các ứng dụng web mạnh mẽ với hiệu suất cao.</p>
+                    <div class="skill-tags">
+                        <span class="skill-tag">HTML5</span>
+                        <span class="skill-tag">CSS3</span>
+                        <span class="skill-tag">JavaScript</span>
+                        <span class="skill-tag">React</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Thiết kế UI/UX</h3>
+                    <p>Tạo ra những giao diện người dùng trực quan và hấp dẫn.</p>
+                    <div class="skill-tags">
+                        <span class="skill-tag">Figma</span>
+                        <span class="skill-tag">Adobe XD</span>
+                        <span class="skill-tag">Typography</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Tư duy sáng tạo</h3>
+                    <p>Giải quyết vấn đề bằng những cách tiếp cận mới mẻ và hiệu quả.</p>
+                    <div class="skill-tags">
+                        <span class="skill-tag">Problem Solving</span>
+                        <span class="skill-tag">Management</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" style="text-align: center;">
+            <h2 class="section-title">Kết Nối Với Tôi</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">Bạn có một ý tưởng tuyệt vời? Hãy cùng nhau
+                hiện thực hóa nó!</p>
+            <a id="contactEmailBtn" href="mailto:hello@example.com" class="btn btn-primary">Gửi Email cho tôi</a>
+        </section>
+
+        <footer
+            style="padding: 4rem 0; border-top: 1px solid var(--card-border); text-align: center; color: var(--text-secondary); font-size: 0.875rem;">
+            <p>&copy; 2026 Creative Portfolio.</p>
+        </footer>
+    </div>
+
+    <script>
+        // ===== Panel Toggle =====
+        function togglePanel() {
+            const panel = document.getElementById('editPanel');
+            panel.classList.toggle('open');
+        }
+
+        // ===== Update live fields =====
+        function updateField(elementId, value) {
+            const el = document.getElementById(elementId);
+            if (el) el.textContent = value || el.dataset.default || '';
+        }
+
+        function updateEmail(value) {
+            const btn = document.getElementById('contactEmailBtn');
+            if (btn) btn.href = 'mailto:' + (value || 'hello@example.com');
+        }
+
+        // ===== Photo Upload =====
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Ảnh quá lớn! Vui lòng chọn ảnh nhỏ hơn 5MB.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const src = e.target.result;
+                // Update hero avatar
+                document.getElementById('heroAvatar').src = src;
+                // Show preview in panel
+                const preview = document.getElementById('photoPreview');
+                preview.src = src;
+                preview.classList.add('visible');
+                // Update upload area hint
+                document.querySelector('.upload-text').innerHTML = '<strong>Đổi ảnh khác</strong><br>Nhấn hoặc kéo thả ảnh mới vào đây';
+                // Save to localStorage
+                localStorage.setItem('portfolio_photo', src);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Drag and drop
+        const uploadArea = document.getElementById('uploadArea');
+        uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('dragover'); });
+        uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+        uploadArea.addEventListener('drop', e => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                document.getElementById('photoInput').files = e.dataTransfer.files;
+                handlePhotoUpload({ target: { files: e.dataTransfer.files } });
+            }
+        });
+
+        // ===== Save / Load LocalStorage =====
+        function saveToLocalStorage() {
+            const data = {
+                name: document.getElementById('inputName').value,
+                tagline: document.getElementById('inputTagline').value,
+                heroDesc: document.getElementById('inputHeroDesc').value,
+                story: document.getElementById('inputStory').value,
+                philosophy: document.getElementById('inputPhilosophy').value,
+                email: document.getElementById('inputEmail').value,
+            };
+            localStorage.setItem('portfolio_data', JSON.stringify(data));
+            showToast();
+        }
+
+        function loadFromLocalStorage() {
+            // Load text data
+            const raw = localStorage.getItem('portfolio_data');
+            if (raw) {
+                const data = JSON.parse(raw);
+                if (data.name) { document.getElementById('inputName').value = data.name; updateField('heroName', data.name); }
+                if (data.tagline) { document.getElementById('inputTagline').value = data.tagline; updateField('heroTagline', data.tagline); }
+                if (data.heroDesc) { document.getElementById('inputHeroDesc').value = data.heroDesc; updateField('heroDesc', data.heroDesc); }
+                if (data.story) { document.getElementById('inputStory').value = data.story; updateField('storyText', data.story); }
+                if (data.philosophy) { document.getElementById('inputPhilosophy').value = data.philosophy; updateField('philosophyText', data.philosophy); }
+                if (data.email) { document.getElementById('inputEmail').value = data.email; updateEmail(data.email); }
+            }
+            // Load photo
+            const photo = localStorage.getItem('portfolio_photo');
+            if (photo) {
+                document.getElementById('heroAvatar').src = photo;
+                const preview = document.getElementById('photoPreview');
+                preview.src = photo;
+                preview.classList.add('visible');
+            }
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Init
+        loadFromLocalStorage();
+    </script>
+</body>
+
+</html>
